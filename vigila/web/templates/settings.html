@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ _('settings.title') }}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ _('settings.title') }}</h1><p class="sub">{{ _('settings.help') }}</p></div></div>
+{% if message %}<div class="notice {{ 'ok' if ok }}">{{ message }}</div>{% endif %}
+
+<dl class="card pad grid">
+  <dt>{{ _('settings.file') }}</dt><dd><code>{{ config_path }}</code></dd>
+  <dt>{{ _('settings.language') }}</dt><dd>{{ cfg.language|upper }} · {{ cfg.timezone.key }}</dd>
+  <dt>&nbsp;</dt><dd>{{ _('settings.poll', n=cfg.poll_interval_minutes) }}</dd>
+</dl>
+
+<section class="section">
+  <h2>{{ _('settings.mailboxes') }} <span class="count">· {{ cfg.mailboxes|length }}</span></h2>
+  <div class="card">
+    {% for mb in cfg.mailboxes %}
+    <div class="row">
+      <span class="badge {{ 'b-failed' if mb.name in mailbox_errors else 'b-ok' }}">{{ 'ERR' if mb.name in mailbox_errors else 'OK' }}</span>
+      <span class="main"><span class="title">{{ mb.name }}</span><span class="meta">{{ mb.username }} · {{ mb.host }}:{{ mb.port }} · {{ mb.folders|join(', ') }}</span></span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>{{ _('settings.channels') }} <span class="count">· {{ cfg.notifications.channels|length }}</span></h2>
+    <form method="post" action="/settings/test" class="inline"><button class="btn" type="submit">{{ _('settings.test') }}</button></form>
+  </div>
+  <div class="card">
+    {% for ch in cfg.notifications.channels %}
+    <div class="row">
+      <span class="tag">{{ ch.type }}</span>
+      <span class="main"><span class="title">{{ ch.name }}</span><span class="meta">{{ ch.events|join(', ') }}</span></span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

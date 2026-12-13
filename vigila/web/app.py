@@ -23,7 +23,7 @@ HERE = Path(__file__).parent
 
 def create_app(engine: Engine) -> FastAPI:
     cfg = engine.config
-    app = FastAPI(title="Vigila", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Vigila Backup", docs_url=None, redoc_url=None, openapi_url=None)
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
 
@@ -41,7 +41,7 @@ def create_app(engine: Engine) -> FastAPI:
                 except Exception:  # noqa: BLE001
                     ok = False
             if not ok:
-                return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="Vigila"'})
+                return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="Vigila Backup"'})
             return await call_next(request)
 
     def lang_of(request: Request) -> str:

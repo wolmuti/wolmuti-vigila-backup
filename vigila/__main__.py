@@ -17,7 +17,7 @@ def default_config_path() -> Path:
     if os.environ.get("VIGILA_CONFIG"):
         return Path(os.environ["VIGILA_CONFIG"])
     if sys.platform == "win32":
-        return Path(os.environ.get("ProgramData", r"C:\ProgramData")) / "Vigila" / "config.yaml"
+        return Path(os.environ.get("ProgramData", r"C:\ProgramData")) / "Vigila Backup" / "config.yaml"
     return Path("config.yaml")
 
 
@@ -57,7 +57,7 @@ def cmd_run(args) -> int:
     worker = threading.Thread(target=engine.loop, name="vigila-loop", daemon=True)
     worker.start()
     cfg = engine.config
-    logging.getLogger("vigila").info("Vigila %s on http://%s:%s", __version__, cfg.web.host, cfg.web.port)
+    logging.getLogger("vigila").info("Vigila Backup %s on http://%s:%s", __version__, cfg.web.host, cfg.web.port)
     try:
         uvicorn.run(create_app(engine), host=cfg.web.host, port=cfg.web.port, log_level="warning")
     finally:
@@ -105,7 +105,7 @@ def cmd_test_notify(args) -> int:
 
 
 def cmd_parse(args) -> int:
-    """Show what Vigila understands from saved .eml files (no config needed)."""
+    """Show what Vigila Backup understands from saved .eml files (no config needed)."""
     from .mail.message import parse_raw
     from .parsers import parse_message
     for f in args.files:
@@ -128,7 +128,7 @@ def cmd_init(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="vigila", description="Vigila - backup email monitor")
+    p = argparse.ArgumentParser(prog="vigila", description="Vigila Backup - backup email monitor")
     p.add_argument("--config", "-c", default=str(default_config_path()), help="config.yaml path")
     p.add_argument("--verbose", "-v", action="store_true")
     p.add_argument("--version", action="version", version=__version__)

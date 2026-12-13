@@ -39,10 +39,10 @@ jobs:
           dist\package\app\vigila.exe parse tests\samples\veeam_failed.eml
       - uses: actions/upload-artifact@v4
         with:
-          name: Vigila-windows
-          path: dist/Vigila-windows.zip
+          name: VigilaBackup-windows
+          path: dist/VigilaBackup-windows.zip
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/Vigila-windows.zip
+          files: dist/VigilaBackup-windows.zip

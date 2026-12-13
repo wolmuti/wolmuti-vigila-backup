@@ -22,5 +22,5 @@ if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 New-Item -ItemType Directory $out | Out-Null
 Copy-Item "dist\vigila" "$out\app" -Recurse
 Copy-Item "windows\install.ps1", "windows\uninstall.ps1", "config.example.yaml", "README.md" $out
-Compress-Archive -Path "$out\*" -DestinationPath "dist\Vigila-windows.zip" -Force
-Write-Host "OK: dist\Vigila-windows.zip"
+Compress-Archive -Path "$out\*" -DestinationPath "dist\VigilaBackup-windows.zip" -Force
+Write-Host "OK: dist\VigilaBackup-windows.zip"

@@ -81,10 +81,10 @@
   "alert.reminder": "Reminder",
   "alert.digest.title": "Backups needing attention ({n})",
   "alert.unmatched.title": "BACKUP FAILED (mail not assigned to a job)",
-  "alert.test.title": "Vigila: test notification",
+  "alert.test.title": "Vigila Backup: test notification",
   "alert.test.body": "If you can read this, the channel works.",
   "alert.missing.body": "Expected by {when}. Last mail: {last}.",
   "alert.resolved.body": "Status is now {status}.",
-  "alert.open": "Open in Vigila",
+  "alert.open": "Open in Vigila Backup",
   "alert.from": "From {sender}"
 }

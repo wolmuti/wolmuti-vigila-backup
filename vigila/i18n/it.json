@@ -81,10 +81,10 @@
   "alert.reminder": "Promemoria",
   "alert.digest.title": "Riepilogo backup da controllare ({n})",
   "alert.unmatched.title": "BACKUP FALLITO (mail non associata a un job)",
-  "alert.test.title": "Vigila: notifica di prova",
+  "alert.test.title": "Vigila Backup: notifica di prova",
   "alert.test.body": "Se leggi questo messaggio il canale funziona.",
   "alert.missing.body": "Attesa entro {when}. Ultima mail: {last}.",
   "alert.resolved.body": "Ora lo stato è {status}.",
-  "alert.open": "Apri in Vigila",
+  "alert.open": "Apri in Vigila Backup",
   "alert.from": "Da {sender}"
 }

@@ -46,7 +46,7 @@ def is_missing(sched: Schedule, tz: ZoneInfo, now: datetime, last_received: date
 
     A mail is missing when the last deadline (plus tolerance) has passed and no
     mail arrived after the deadline before it. A late mail resolves it.
-    `created`: first time Vigila saw the job; no alarms for deadlines before it.
+    `created`: first time Vigila Backup saw the job; no alarms for deadlines before it.
     """
     tol = timedelta(minutes=sched.tolerance_minutes)
     if sched.every_hours:

@@ -1,8 +1,8 @@
-# Vigila
+# Vigila Backup
 
 **Italiano** · [English](#english)
 
-Vigila legge le caselle email dove arrivano i report dei backup dei clienti e ti avvisa quando:
+Vigila Backup legge le caselle email dove arrivano i report dei backup dei clienti e ti avvisa quando:
 
 1. **il backup è fallito** (rosso);
 2. **la mail del backup non è arrivata** entro l'orario previsto (rosso);
@@ -21,25 +21,25 @@ Quando il problema si risolve ti manda un messaggio di "risolto". Ha una dashboa
 
 ## Installazione su Windows
 
-1. Scarica `Vigila-windows.zip` (dalla sezione Releases o dagli artifact della build) e scompattalo.
+1. Scarica `VigilaBackup-windows.zip` (dalla sezione Releases o dagli artifact della build) e scompattalo.
 2. Apri PowerShell **come amministratore** nella cartella e lancia:
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\install.ps1
    ```
-3. Modifica `C:\ProgramData\Vigila\config.yaml` (caselle, canali di notifica, clienti e job). Il file è leggibile solo da amministratori e SYSTEM.
-4. Riavvia il servizio: `Stop-ScheduledTask Vigila; Start-ScheduledTask Vigila`.
+3. Modifica `C:\ProgramData\Vigila Backup\config.yaml` (caselle, canali di notifica, clienti e job). Il file è leggibile solo da amministratori e SYSTEM.
+4. Riavvia il servizio: `Stop-ScheduledTask 'Vigila Backup'; Start-ScheduledTask 'Vigila Backup'`.
 5. Apri http://localhost:8420
 
-Vigila gira come attività pianificata all'avvio (account SYSTEM) e riparte da sola in caso di errore. Log in `C:\ProgramData\Vigila\logs`.
+Vigila Backup gira come attività pianificata all'avvio (account SYSTEM) e riparte da sola in caso di errore. Log in `C:\ProgramData\Vigila Backup\logs`.
 
-Comandi utili (da `C:\Program Files\Vigila`):
+Comandi utili (da `C:\Program Files\Vigila Backup`):
 
 | Comando | A cosa serve |
 |---|---|
 | `vigila.exe test-mailbox` | prova l'accesso a tutte le caselle |
 | `vigila.exe test-notify` | manda una notifica di prova su tutti i canali |
 | `vigila.exe check` | legge le caselle una volta e stampa lo stato |
-| `vigila.exe parse report.eml` | mostra cosa capisce Vigila da una mail salvata |
+| `vigila.exe parse report.eml` | mostra cosa capisce Vigila Backup da una mail salvata |
 
 Disinstallazione: `.\uninstall.ps1` (aggiungi `-RemoveData` per cancellare anche configurazione e storico).
 
@@ -62,7 +62,7 @@ La build per Windows (`windows/build.ps1`) gira in automatico su GitHub Actions 
 
 ## English
 
-Vigila reads the mailboxes where your customers' backup reports arrive and alerts you when a backup **failed**, when the **report mail did not arrive** in time, or when a backup **needs attention** (finished with warnings). It also tells you when things are back to normal. Web dashboard in Italian and English.
+Vigila Backup reads the mailboxes where your customers' backup reports arrive and alerts you when a backup **failed**, when the **report mail did not arrive** in time, or when a backup **needs attention** (finished with warnings). It also tells you when things are back to normal. Web dashboard in Italian and English.
 
 - **Multiple mailboxes** (any IMAP server); mail is only read, never deleted or moved; duplicates across mailboxes are counted once.
 - **Multiple senders per job**, wildcards allowed, optionally restricted to one mailbox.
@@ -72,6 +72,6 @@ Vigila reads the mailboxes where your customers' backup reports arrive and alert
 
 ### Install on Windows
 
-Unzip `Vigila-windows.zip`, run `install.ps1` from an elevated PowerShell, edit `C:\ProgramData\Vigila\config.yaml`, restart the `Vigila` scheduled task and open http://localhost:8420. See the command table above (`test-mailbox`, `test-notify`, `check`, `parse`).
+Unzip `VigilaBackup-windows.zip`, run `install.ps1` from an elevated PowerShell, edit `C:\ProgramData\Vigila Backup\config.yaml`, restart the `Vigila Backup` scheduled task and open http://localhost:8420. See the command table above (`test-mailbox`, `test-notify`, `check`, `parse`).
 
 Microsoft 365 mailboxes need OAuth2 (planned); Gmail works with an app password.

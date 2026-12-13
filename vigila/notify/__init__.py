@@ -36,7 +36,7 @@ class Alert:
     title: str
     lines: list[str] = field(default_factory=list)
     link: str | None = None
-    link_label: str = "Vigila"
+    link_label: str = "Vigila Backup"
     job_key: str | None = None
 
     def text(self) -> str:

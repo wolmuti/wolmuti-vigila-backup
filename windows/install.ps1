@@ -1,5 +1,5 @@
-# Installa Vigila come attività che parte all'avvio di Windows (account SYSTEM).
-# Installs Vigila as a task that starts with Windows (SYSTEM account).
+# Installa Vigila Backup come attività che parte all'avvio di Windows (account SYSTEM).
+# Installs Vigila Backup as a task that starts with Windows (SYSTEM account).
 # Esegui da PowerShell come amministratore / Run from an elevated PowerShell:
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1 [-Port 8420]
 param(
@@ -13,11 +13,11 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 $here = $PSScriptRoot
-$appDir = Join-Path $env:ProgramFiles "Vigila"
-$dataDir = Join-Path $env:ProgramData "Vigila"
+$appDir = Join-Path $env:ProgramFiles "Vigila Backup"
+$dataDir = Join-Path $env:ProgramData "Vigila Backup"
 $config = Join-Path $dataDir "config.yaml"
 $exe = Join-Path $appDir "vigila.exe"
-$taskName = "Vigila"
+$taskName = "Vigila Backup"
 
 # 1. stop a running copy, then copy the program
 if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) {
@@ -32,7 +32,7 @@ New-Item -ItemType Directory -Force $dataDir | Out-Null
 icacls $dataDir /inheritance:r /grant:r "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" | Out-Null
 if (-not (Test-Path $config)) {
   Copy-Item (Join-Path $here "config.example.yaml") $config
-  Write-Host "Creato / Created $config - modificalo / edit it, poi / then: Start-ScheduledTask $taskName"
+  Write-Host "Creato / Created $config - modificalo / edit it, poi / then: Start-ScheduledTask '$taskName'"
 }
 
 # 3. scheduled task: at startup, as SYSTEM, restart on failure, no time limit
@@ -43,11 +43,11 @@ $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoi
   -StartWhenAvailable -MultipleInstances IgnoreNew
 $principalTask = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings `
-  -Principal $principalTask -Description "Vigila - monitor backup clienti" -Force | Out-Null
+  -Principal $principalTask -Description "Vigila Backup - monitor backup clienti" -Force | Out-Null
 
 # 4. check the configuration before starting
 & $exe --config $config test-mailbox
 Start-ScheduledTask -TaskName $taskName
 Write-Host ""
-Write-Host "Vigila installato / installed. Dashboard: http://localhost:$Port"
+Write-Host "Vigila Backup installato / installed. Dashboard: http://localhost:$Port"
 Write-Host "Log: $dataDir\logs\vigila.log"

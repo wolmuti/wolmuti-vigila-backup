@@ -1,6 +1,6 @@
 """Read new messages from one or more IMAP mailboxes.
 
-Messages are never deleted or moved: Vigila only reads. It remembers the last
+Messages are never deleted or moved: Vigila Backup only reads. It remembers the last
 UID seen for every mailbox/folder, so each mail is processed once.
 """
 from __future__ import annotations

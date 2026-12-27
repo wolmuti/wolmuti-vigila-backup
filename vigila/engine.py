@@ -7,12 +7,13 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Callable, Iterable
 
+from . import wolmuti
 from .config import Config, Job
 from .db import Database, from_iso, iso, now_utc
 from .i18n import fmt_when, t
 from .mail.imap_reader import fetch_new
 from .matching import match_job
-from .models import MailMessage, Status
+from .models import MailMessage, ParseResult, Status
 from .notify import Alert, dispatch
 from .parsers import parse_message
 from .schedule import is_missing, next_deadline
@@ -159,7 +160,8 @@ class Engine:
 
     def _send(self, alert: Alert) -> None:
         errors = self.notifier(self.config.notifications.channels, alert)
-        self.db.log_event(alert.job_key, alert.kind, alert.title + (" | " + "; ".join(errors) if errors else ""))
+        self.db.log_event(alert.job_key, alert.kind, alert.title + (" | " + "; ".join(errors) if errors else ""),
+                          self.clock())
 
     def evaluate(self) -> list[Alert]:
         """Compare each job's state with the last one and send the alerts due."""
@@ -262,15 +264,34 @@ class Engine:
     def check_now(self) -> None:
         self._wake.set()
 
+    @property
+    def stopped(self) -> threading.Event:
+        return self._stop
+
+    def reload(self, config: Config) -> None:
+        """Use a new configuration, link old unmatched mails to new jobs and check again."""
+        self.config = config
+        for r in self.db.unmatched(5000):
+            msg = MailMessage(mailbox=r["mailbox"], uid="", message_id=r["message_id"], sender=r["sender"],
+                              subject=r["subject"], received_at=from_iso(r["received_at"]), body=r["body"])
+            parsed = ParseResult(software=r["software"], status=Status(r["status"]), job_name=r["job_name"],
+                                 host=r["host"])
+            job = match_job(config.jobs, msg, parsed)
+            if job:
+                parsed = parse_message(msg, software=job.match.software or job.software or None, rules=job.rules)
+                self.db.assign(r["id"], job.key, parsed)
+        self.check_now()
+
     def stop(self) -> None:
         self._stop.set()
         self._wake.set()
 
     def loop(self) -> None:
-        interval = max(1, self.config.poll_interval_minutes) * 60
         while not self._stop.is_set():
+            interval = max(1, self.config.poll_interval_minutes) * 60
             try:
-                self.run_once()
+                if wolmuti.accepted(self.db):
+                    self.run_once()
             except Exception:  # noqa: BLE001
                 log.exception("check failed")
             self._wake.wait(interval)

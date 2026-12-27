@@ -11,3 +11,7 @@ venv/
 logs/
 config.yaml
 .pytest_cache/
+THIRD-PARTY.txt
+*.key
+config.yaml.bak
+Vigila Backup - dati/

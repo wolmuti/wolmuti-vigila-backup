@@ -1,11 +1,14 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "vigila"
-version = "0.1.0"
-description = "Vigila Backup - monitor delle mail di backup dei clienti / Customer backup email monitor"
+dynamic = ["version"]
+description = "Vigila Backup BETA by wolmuti - monitor delle mail di backup dei clienti / Customer backup email monitor"
+authors = [{ name = "wolmuti", email = "support@wolmuti.com" }]
+license = "LicenseRef-wolmuti"
+license-files = ["legal/LICENZA-LICENSE.txt"]
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -14,15 +17,23 @@ dependencies = [
   "jinja2>=3.1",
   "pyyaml>=6.0",
   "python-multipart>=0.0.9",
-  "tzdata; platform_system == 'Windows'",
+  "cryptography>=43",
+  "certifi",
+  "tzdata",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "httpx>=0.27"]
 build = ["pyinstaller>=6.5"]
 
+[project.urls]
+Homepage = "https://wolmuti.com"
+
 [project.scripts]
 vigila = "vigila.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "vigila.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["vigila*"]

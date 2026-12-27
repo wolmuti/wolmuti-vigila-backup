@@ -153,8 +153,17 @@ class Database:
     def unmatched(self, limit: int = 100) -> list[sqlite3.Row]:
         return self._all("SELECT * FROM reports WHERE job_key IS NULL ORDER BY received_at DESC LIMIT ?", (limit,))
 
-    def assign(self, report_id: int, job_key: str) -> None:
-        self._exec("UPDATE reports SET job_key=? WHERE id=?", (job_key, report_id))
+    def assign(self, report_id: int, job_key: str, result: ParseResult) -> None:
+        self._exec("UPDATE reports SET job_key=?, software=?, status=?, job_name=?, host=?, summary=? WHERE id=?",
+                   (job_key, result.software, result.status.value, result.job_name, result.host, result.summary,
+                    report_id))
+
+    def rename_job(self, old: str, new: str) -> None:
+        """Keep the history when a job or its customer changes name."""
+        self._exec("UPDATE reports SET job_key=? WHERE job_key=?", (new, old))
+        self._exec("UPDATE events SET job_key=? WHERE job_key=?", (new, old))
+        self._exec("UPDATE OR REPLACE job_state SET job_key=? WHERE job_key=?", (new, old))
+        self._exec("UPDATE OR REPLACE meta SET key=? WHERE key=?", (f"job_created:{new}", f"job_created:{old}"))
 
     # -- job state -------------------------------------------------------
     def job_state(self, job_key: str) -> sqlite3.Row | None:
@@ -186,8 +195,8 @@ class Database:
         self._exec("UPDATE job_state SET muted_until=? WHERE job_key=?", (iso(until), job_key))
 
     # -- events ----------------------------------------------------------
-    def log_event(self, job_key: str | None, kind: str, message: str) -> None:
-        self._exec("INSERT INTO events(ts,job_key,kind,message) VALUES(?,?,?,?)", (iso(now_utc()), job_key, kind, message))
+    def log_event(self, job_key: str | None, kind: str, message: str, when: datetime | None = None) -> None:
+        self._exec("INSERT INTO events(ts,job_key,kind,message) VALUES(?,?,?,?)", (iso(when or now_utc()), job_key, kind, message))
 
     def events(self, limit: int = 100, job_key: str | None = None) -> list[sqlite3.Row]:
         if job_key:

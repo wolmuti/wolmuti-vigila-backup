@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
 
+from vigila import wolmuti
 from vigila.config import parse_config
 from vigila.db import Database
 from vigila.engine import Engine
@@ -22,7 +23,8 @@ def client():
                         "Veeam\nError: repository full", date=clock.now))
     eng.ingest(make_msg("who@x.example", "Backup completed", "ok", date=clock.now))
     eng.evaluate()
-    return TestClient(create_app(eng)), eng
+    wolmuti.accept(eng.db, False)
+    return TestClient(create_app(eng), base_url="http://localhost:8420"), eng
 
 
 def test_pages_italian_and_english():
@@ -50,6 +52,7 @@ def test_actions():
 def test_basic_auth():
     cfg = dict(CONFIG, web={"username": "admin", "password": "s3cret"})
     eng = Engine(parse_config(cfg), Database(":memory:"), fetcher=lambda m, s: iter(()), notifier=lambda c, a: [])
-    c = TestClient(create_app(eng))
+    wolmuti.accept(eng.db, False)
+    c = TestClient(create_app(eng), base_url="http://localhost:8420")
     assert c.get("/").status_code == 401
     assert c.get("/", auth=("admin", "s3cret")).status_code == 200

@@ -1,4 +1,4 @@
-"""Entry point used by PyInstaller to build vigila.exe."""
+"""Punto di partenza usato da PyInstaller."""
 import sys
 
 from vigila.__main__ import main

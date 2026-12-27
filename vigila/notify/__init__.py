@@ -4,15 +4,18 @@ from __future__ import annotations
 import json
 import logging
 import smtplib
-import ssl
 import urllib.request
 from dataclasses import dataclass, field
 from email.message import EmailMessage
 from html import escape
 
+from .. import __version__
 from ..config import Channel
+from ..net import tls_context
 
 log = logging.getLogger(__name__)
+
+SIGNATURE = f"Vigila Backup {__version__} BETA · by wolmuti · wolmuti.com"
 
 # kind -> event name used in the channel's `events` filter
 KIND_EVENT = {
@@ -48,7 +51,7 @@ class Alert:
 
 def _post_json(url: str, payload: dict, timeout: int = 20) -> None:
     req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - URL comes from the admin's config
+    with urllib.request.urlopen(req, timeout=timeout, context=tls_context()) as resp:  # noqa: S310 - URL comes from the admin's config
         if resp.status >= 300:
             raise RuntimeError(f"HTTP {resp.status}")
 
@@ -58,7 +61,7 @@ def send_email(opts: dict, alert: Alert) -> None:
     msg["Subject"] = alert.title if not alert.lines else f"{alert.title}: {alert.lines[0]}"
     msg["From"] = opts["from"]
     msg["To"] = ", ".join(opts["to"])
-    msg.set_content(alert.text())
+    msg.set_content(f"{alert.text()}\n\n-- \n{SIGNATURE}\n")
     color = COLORS.get(alert.kind, "#0F172A")
     body = "".join(f"<p style='margin:4px 0'>{escape(line)}</p>" for line in alert.lines)
     link = (f"<p style='margin-top:16px'><a href='{escape(alert.link)}' style='color:#1D4ED8'>"
@@ -66,12 +69,13 @@ def send_email(opts: dict, alert: Alert) -> None:
     msg.add_alternative(
         f"<div style='font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#0F172A'>"
         f"<div style='border-top:4px solid {color};padding-top:10px;font-weight:700;color:{color}'>"
-        f"{escape(alert.title)}</div>{body}{link}</div>",
+        f"{escape(alert.title)}</div>{body}{link}"
+        f"<p style='margin-top:20px;font-size:12px;color:#475569'>{SIGNATURE}</p></div>",
         subtype="html",
     )
     host, port = opts["smtp_host"], int(opts.get("smtp_port", 587))
     security = str(opts.get("security", "starttls")).lower()
-    ctx = ssl.create_default_context()
+    ctx = tls_context()
     if security == "ssl":
         server = smtplib.SMTP_SSL(host, port, context=ctx, timeout=30)
     else:

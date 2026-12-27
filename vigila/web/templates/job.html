@@ -5,9 +5,10 @@
   <div>
     <a href="/" style="text-decoration: none">{{ _('job.back') }}</a>
     <h1 style="margin-top: 8px">{{ v.job.client }} · {{ v.job.name }}</h1>
-    <p class="sub">{{ [v.job.host, v.job.os, v.job.software]|select|join(' · ') }}</p>
+    <p class="sub">{{ [v.job.host, v.job.os, v.software]|select|join(' · ') }}</p>
   </div>
   <div class="actions">
+    {% if editable %}<a class="btn" href="/edit-job?key={{ v.job.key|urlencode }}">{{ _('form.edit') }}</a>{% endif %}
     {% if v.muted %}
       <form method="post" action="/jobs/{{ v.job.key }}/unmute" class="inline"><button class="btn" type="submit">{{ _('job.unmute') }}</button></form>
     {% else %}

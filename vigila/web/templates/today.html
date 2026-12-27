@@ -14,6 +14,19 @@
   </dl>
 </div>
 
+{% if editable and (not mailbox_count or not (problems or fine)) %}
+<section class="card pad stack">
+  <h2>{{ _('start.title') }}</h2>
+  <p class="sub">{{ _('start.help') }}</p>
+  <div class="actions">
+    <a class="btn{{ ' primary' if not mailbox_count }}" href="/settings/mailbox/new">{{ _('settings.add_mailbox') }}</a>
+    <a class="btn{{ ' primary' if mailbox_count }}" href="/edit-job">{{ _('jobform.add') }}</a>
+    <a class="btn" href="/settings">{{ _('start.channels') }}</a>
+    <form method="post" action="/demo" class="inline"><button class="btn link" type="submit" name="on" value="1">{{ _('demo.start') }}</button></form>
+  </div>
+</section>
+{% endif %}
+
 <section class="section">
   <div class="section-head">
     <h2>{{ _('today.attention') }} <span class="count">· {{ problems|length }}</span></h2>
@@ -32,12 +45,12 @@
       <span class="when">{{ v.when }}</span>
     </a>
     {% else %}
-    <div class="empty">{{ _('today.nothing') }}</div>
+    <div class="empty">{{ _('today.nothing') if fine else _('today.no_jobs') }}</div>
     {% endfor %}
   </div>
 </section>
 
-<section class="section">
+{% if fine %}<section class="section">
   <details>
     <summary class="section-head" style="cursor: pointer; list-style: none">
       <h2>{{ _('today.all_ok') }} <span class="count">· {{ fine|length }}</span></h2>
@@ -53,5 +66,5 @@
       {% endfor %}
     </div>
   </details>
-</section>
+</section>{% endif %}
 {% endblock %}

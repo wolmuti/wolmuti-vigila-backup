@@ -38,6 +38,8 @@ def main() -> None:
     env = {**os.environ, "VIGILA_WOLMUTI_API": "http://127.0.0.1:9"}
     eml = Path(__file__).resolve().parent.parent / "tests" / "samples" / "veeam_failed.eml"
     out = subprocess.run([exe, "parse", eml], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if out.returncode:
+        sys.exit(f"Il programma non parte (codice {out.returncode}):\n{out.stderr[-3000:]}")
     expect("failed", out.stdout)
     process = subprocess.Popen([exe, "--config", folder / "config.yaml", "run"], env=env)
     try:

@@ -17,7 +17,10 @@ dependencies = [
   "jinja2>=3.1",
   "pyyaml>=6.0",
   "python-multipart>=0.0.9",
-  "cryptography>=43",
+  # Dalla 49 non esiste più il pacchetto pronto per i Mac Intel: compilato lì si lega all'OpenSSL di Homebrew e il
+  # programma finito non parte. Gli avvisi di sicurezza sulla 48.0.1 riguardano X.509 e PKCS7, che Vigila non usa.
+  "cryptography>=48.0.1; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+  "cryptography>=48.0.1,<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
   "certifi",
   "tzdata",
 ]

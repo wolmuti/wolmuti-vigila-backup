@@ -23,4 +23,5 @@ Aggiorna `vigila/__init__.py` (formato `X.Y.Z-beta.N`) e `NOVITA.md`, rigenera i
 - Microsoft 365 richiede OAuth2, non ancora supportato.
 - Il riconoscimento delle mail è provato su esempi, non su mail vere dei programmi di backup.
 - Programma non firmato per Windows e macOS.
+- Mac Intel: `cryptography` resta alla 48 (nessun pacchetto pronto dalla 49 in poi); vedi `pyproject.toml`.
 - `vigila-backup` va registrato nel modulo «Software wolmuti» del sito, altrimenti statistiche, segnalazioni e controllo versioni non arrivano.

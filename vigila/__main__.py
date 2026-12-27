@@ -8,7 +8,6 @@ import os
 import shutil
 import sys
 import threading
-import webbrowser
 from pathlib import Path
 
 from . import __version__, runtime
@@ -65,7 +64,7 @@ def cmd_run(args) -> int:
     try:
         port = load_config(path).web.port
         if runtime.portable() and runtime.running(port):
-            webbrowser.open(f"http://localhost:{port}/")
+            runtime.open_page(port)
             return 0
         engine = _load(args)
     except ValueError as exc:
@@ -108,7 +107,7 @@ def cmd_open(args) -> int:
         port = runtime.DEFAULT_PORT
     if runtime.FROZEN and sys.platform == "darwin" and not runtime.portable():
         return runtime.mac_start(Path(args.config), port)
-    webbrowser.open(f"http://localhost:{port}/")
+    runtime.open_page(port)
     return 0
 
 

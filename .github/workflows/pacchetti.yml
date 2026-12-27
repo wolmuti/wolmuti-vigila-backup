@@ -152,6 +152,14 @@ jobs:
           # riaprirlo lo rimette in funzione
           open "/Applications/Vigila Backup.app"
           curl -sS --retry 40 --retry-delay 1 --retry-all-errors http://localhost:8420/health; echo
+      - name: Diagnosi
+        if: failure()
+        run: |
+          ps axo pid,ppid,etime,stat,command | grep -iE "vigila|osascript|/open" | grep -v grep || true
+          ls -l "$HOME/Library/LaunchAgents" || true
+          launchctl print "gui/$(id -u)/com.wolmuti.vigilabackup" || true
+          tail -50 "$HOME/Library/Application Support/Vigila Backup/logs/vigila.log" || true
+          log show --last 3m --style compact --predicate 'eventMessage CONTAINS[c] "vigilabackup"' | tail -60 || true
       - uses: actions/upload-artifact@v4
         with: { name: "macos-${{ matrix.nome }}", path: dist/uscita/*, if-no-files-found: error }
 

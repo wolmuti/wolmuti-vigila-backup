@@ -60,11 +60,23 @@ def running(port: int) -> str | None:
         return None
 
 
+def open_page(port: int) -> None:
+    url = f"http://localhost:{port}/"
+    if sys.platform != "darwin":
+        webbrowser.open(url)
+        return
+    # webbrowser passes through AppleScript and can hang: macOS would then ignore the next double click on the icon
+    try:
+        subprocess.run(["/usr/bin/open", url], capture_output=True, timeout=15)
+    except subprocess.TimeoutExpired:
+        pass
+
+
 def wait_and_open(port: int, seconds: int = 40) -> bool:
     end = time.monotonic() + seconds
     while time.monotonic() < end:
         if running(port):
-            webbrowser.open(f"http://localhost:{port}/")
+            open_page(port)
             return True
         time.sleep(0.5)
     return False

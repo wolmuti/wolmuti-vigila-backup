@@ -1,4 +1,4 @@
-# Vigila Backup
+# Vigila Backup BETA · by wolmuti
 
 **Italiano** · [English](#english)
 
@@ -19,29 +19,26 @@ Quando il problema si risolve ti manda un messaggio di "risolto". Ha una dashboa
 - **Notifiche**: email (SMTP), Telegram, Microsoft Teams (webhook dei Workflow). Promemoria se il problema resta, riepilogo giornaliero dei warning, "preso in carico" e "silenzia 24 ore" dalla dashboard.
 - **Mail non riconosciute**: le mail che non corrispondono a nessun job finiscono in una pagina dedicata; se sono di errore ti avvisa lo stesso.
 
-## Installazione su Windows
+## Installazione
 
-1. Scarica `VigilaBackup-windows.zip` (dalla sezione Releases o dagli artifact della build) e scompattalo.
-2. Apri PowerShell **come amministratore** nella cartella e lancia:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\install.ps1
-   ```
-3. Modifica `C:\ProgramData\Vigila Backup\config.yaml` (caselle, canali di notifica, clienti e job). Il file è leggibile solo da amministratori e SYSTEM.
-4. Riavvia il servizio: `Stop-ScheduledTask 'Vigila Backup'; Start-ScheduledTask 'Vigila Backup'`.
-5. Apri http://localhost:8420
+| Sistema | File |
+|---|---|
+| Windows 10 1809, 11, Server 2019 e successivi | `x64-setup.exe`, oppure `x64-portable.zip` |
+| macOS 13 e successivi | `macOS-AppleSilicon.dmg` o `macOS-Intel.dmg` |
+| Ubuntu 22.04, Debian 12 e successivi | `Linux_amd64.deb` |
+| Fedora, Rocky e AlmaLinux 9 e successivi | `Linux_x86_64.rpm` |
+| Altri Linux a 64 bit con glibc 2.34 | `Linux_portable.tar.gz` |
 
-Vigila Backup gira come attività pianificata all'avvio (account SYSTEM) e riparte da sola in caso di errore. Log in `C:\ProgramData\Vigila Backup\logs`.
+Poi si apre http://localhost:8420 e si configura tutto da lì. I passaggi, compresi gli avvisi di Windows e macOS per il programma non firmato, sono nel manuale in [docs](docs).
 
-Comandi utili (da `C:\Program Files\Vigila Backup`):
+Dove sono i dati: `C:\ProgramData\Vigila Backup`, `~/Library/Application Support/Vigila Backup`, `/var/lib/vigila-backup`. Il file `config.yaml` si può modificare anche a mano: [config.example.yaml](config.example.yaml) spiega ogni voce.
 
 | Comando | A cosa serve |
 |---|---|
-| `vigila.exe test-mailbox` | prova l'accesso a tutte le caselle |
-| `vigila.exe test-notify` | manda una notifica di prova su tutti i canali |
-| `vigila.exe check` | legge le caselle una volta e stampa lo stato |
-| `vigila.exe parse report.eml` | mostra cosa capisce Vigila Backup da una mail salvata |
-
-Disinstallazione: `.\uninstall.ps1` (aggiungi `-RemoveData` per cancellare anche configurazione e storico).
+| `vigila test-mailbox` | prova l'accesso a tutte le caselle |
+| `vigila test-notify` | manda una notifica di prova su tutti i canali |
+| `vigila check` | legge le caselle una volta e stampa lo stato |
+| `vigila parse report.eml` | mostra cosa capisce Vigila Backup da una mail salvata |
 
 ### Note sulle caselle
 
@@ -56,7 +53,9 @@ pytest
 vigila --config config.yaml run
 ```
 
-La build per Windows (`windows/build.ps1`) gira in automatico su GitHub Actions a ogni push e allega lo zip a ogni tag `v*`.
+Il workflow [Pacchetti](.github/workflows/pacchetti.yml) prova il codice, compila per i tre sistemi e prova installazione e rimozione di ogni pacchetto. Regole, comandi e limiti noti: [CLAUDE.md](CLAUDE.md). Novità: [NOVITA.md](NOVITA.md). Vulnerabilità: [SECURITY.md](SECURITY.md).
+
+Struttura: `vigila/` programma, `pacchetti/` compilazione e installer, `legal/` condizioni, `docs/` manuali, `tests/` prove.
 
 ---
 
@@ -70,8 +69,10 @@ Vigila Backup reads the mailboxes where your customers' backup reports arrive an
 - **Missing-mail detection** with per-job schedules (daily, weekdays, chosen days, or "every N hours").
 - **Alerts** via email, Telegram and Microsoft Teams, with reminders, a daily warning digest, acknowledge and 24-hour mute.
 
-### Install on Windows
+### Install
 
-Unzip `VigilaBackup-windows.zip`, run `install.ps1` from an elevated PowerShell, edit `C:\ProgramData\Vigila Backup\config.yaml`, restart the `Vigila Backup` scheduled task and open http://localhost:8420. See the command table above (`test-mailbox`, `test-notify`, `check`, `parse`).
+Use the installer for your system (`.exe`, `.dmg`, `.deb`, `.rpm`) or the portable version, then open http://localhost:8420 and set everything up from there. The user guide is in [docs](docs). The program is a free beta and is not digitally signed yet.
 
 Microsoft 365 mailboxes need OAuth2 (planned); Gmail works with an app password.
+
+Free wolmuti license: [legal/LICENZA-LICENSE.txt](legal/LICENZA-LICENSE.txt). Support: support@wolmuti.com

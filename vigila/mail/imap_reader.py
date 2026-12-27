@@ -8,12 +8,12 @@ from __future__ import annotations
 import imaplib
 import logging
 import re
-import ssl
 from datetime import datetime, timedelta, timezone
 from typing import Iterator
 
 from ..config import Mailbox
 from ..models import MailMessage
+from ..net import tls_context
 from .message import parse_raw
 
 log = logging.getLogger(__name__)
@@ -28,11 +28,11 @@ class ImapError(RuntimeError):
 def _connect(mb: Mailbox) -> imaplib.IMAP4:
     try:
         if mb.ssl:
-            conn = imaplib.IMAP4_SSL(mb.host, mb.port, ssl_context=ssl.create_default_context(), timeout=60)
+            conn = imaplib.IMAP4_SSL(mb.host, mb.port, ssl_context=tls_context(), timeout=60)
         else:
             conn = imaplib.IMAP4(mb.host, mb.port, timeout=60)
             if "STARTTLS" in conn.capabilities:
-                conn.starttls(ssl_context=ssl.create_default_context())
+                conn.starttls(ssl_context=tls_context())
         conn.login(mb.username, mb.password)
         return conn
     except (imaplib.IMAP4.error, OSError) as exc:

@@ -12,11 +12,16 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+from .secrets import SecretError, reveal
+
 DAY_NAMES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 DAY_ALIASES = {
     # italiano
     "lun": "mon", "mar": "tue", "mer": "wed", "gio": "thu", "ven": "fri", "sab": "sat", "dom": "sun",
 }
+
+
+LOOPBACK = ("127.0.0.1", "localhost", "::1")
 
 
 class ConfigError(ValueError):
@@ -228,10 +233,17 @@ def load_config(path: str | Path) -> Config:
 
 
 def parse_config(raw: dict, base_dir: Path = Path("."), source: Path | None = None) -> Config:
+    try:
+        raw = reveal(raw, Path(base_dir))
+    except SecretError as exc:
+        raise ConfigError(str(exc)) from exc
     language = str(raw.get("language", "it")).lower()
     if language not in ("it", "en"):
         raise ConfigError("language must be 'it' or 'en'")
-    tz = ZoneInfo(raw.get("timezone", "Europe/Rome"))
+    try:
+        tz = ZoneInfo(str(raw.get("timezone") or "Europe/Rome"))
+    except (KeyError, ValueError, OSError) as exc:  # KeyError: ZoneInfoNotFoundError
+        raise ConfigError(f"unknown timezone '{raw.get('timezone')}'") from exc
 
     mailboxes = []
     for i, mb in enumerate(raw.get("mailboxes") or []):
@@ -307,6 +319,8 @@ def parse_config(raw: dict, base_dir: Path = Path("."), source: Path | None = No
         password=_secret(w, "password", "web", required=False),
         public_url=(str(w["public_url"]).rstrip("/") if w.get("public_url") else None),
     )
+    if web.host not in LOOPBACK and not (web.username and web.password):
+        raise ConfigError("web: username and password are required when host is not 127.0.0.1")
 
     db = Path(raw.get("database", "vigila.db"))
     if not db.is_absolute():

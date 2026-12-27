@@ -22,7 +22,7 @@ web:
 # Caselle da leggere: puoi aggiungerne quante vuoi.
 # Mailboxes to read: add as many as you need.
 # Gmail / Google Workspace: imap.gmail.com, password per le app / app password
-# Microsoft 365: outlook.office365.com (richiede IMAP abilitato / needs IMAP enabled)
+# Microsoft 365: outlook.office365.com (non ancora supportato: serve OAuth2 / not supported yet: needs OAuth2)
 # Vigila Backup legge soltanto: non cancella e non sposta le mail.
 # Vigila Backup only reads: mails are never deleted or moved.
 # -----------------------------------------------------------------------------

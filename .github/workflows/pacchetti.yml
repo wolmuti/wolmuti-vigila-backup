@@ -148,7 +148,7 @@ jobs:
           # rifiutare le condizioni chiude il programma, e launchd non lo riavvia
           curl -sS -X POST http://localhost:8420/welcome/refuse | grep -E "Vigila Backup (has closed|si è chiuso)" | head -1
           sleep 12
-          ! curl -s http://localhost:8420/health
+          if curl -s http://localhost:8420/health; then echo 'Ancora in funzione'; exit 1; fi
           # riaprirlo lo rimette in funzione
           open "/Applications/Vigila Backup.app"
           curl -sS --retry 40 --retry-delay 1 --retry-all-errors http://localhost:8420/health; echo
@@ -211,7 +211,7 @@ jobs:
           sudo apt-get install -y --reinstall ./*.deb
           attendi
           sudo apt-get remove -y vigila-backup
-          ! systemctl is-active vigila-backup
+          if systemctl is-active vigila-backup; then echo 'Servizio rimasto'; exit 1; fi
           sudo grep "# segno" /var/lib/vigila-backup/config.yaml
           sudo apt-get purge -y vigila-backup
           test ! -e /var/lib/vigila-backup
